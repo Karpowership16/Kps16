@@ -193,10 +193,21 @@ dialog#pvdlg:not([open]){display:none}dialog#pvdlg::backdrop{background:rgba(0,0
 .pvi{flex:1;overflow:auto;display:grid;place-items:center;background:#000}.pvi img{max-width:100%;max-height:100%}
 nav{grid-template-columns:repeat(6,1fr)!important}nav button{font-size:11px!important}
 .chips.wrap{flex-wrap:wrap;overflow:visible}#sty{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 12px;min-height:40px;font-size:14px;color:inherit}#stats .erow input{width:100%;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}#stats .erow label{font-size:14px;font-weight:600}
+details.grp{border-bottom:1px solid var(--line)}details.grp:last-of-type{border-bottom:0}
+details.grp>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 0;min-height:60px;cursor:pointer}
+details.grp>summary::-webkit-details-marker{display:none}
+.gi{flex:none;width:44px;height:44px;border-radius:10px;background:var(--y);color:var(--k);display:grid;place-items:center;font-weight:700;font-size:18px}
+.gt{flex:1;font-weight:600;font-size:17px}.gt small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+details.grp>summary .go{font-size:22px;color:var(--mute);transition:transform .15s}details.grp[open]>summary .go{transform:rotate(90deg)}
+details.grp[open]>summary{border-bottom:1px dashed var(--line)}details.grp>.doc{padding-left:12px}details.grp>ul{margin:8px 0 14px}
+#bakim details.grp .per{margin-left:0}
+.sres{padding:8px 12px}.sr{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 0;font:inherit;color:inherit;cursor:pointer;min-height:48px}.sr:last-child{border:0}.sr b{font-weight:600}.sr small{display:block;color:var(--mute);font-size:13px}
+.pvw{position:relative;flex:1;display:flex}.pvw iframe{flex:1}.pvb{position:absolute;top:0;right:0;width:96px;height:64px;background:transparent}
 .fmore{display:block;width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:14px;font-weight:600;cursor:pointer;color:inherit;font:inherit}
 </style>
 <main class="wrap">
  <section id="ozet" class="on">
+  <div data-sys="osearch"><div class="search"><input id="qs" type="search" placeholder="Bu makinede ara… (kalibrasyon, UNIC, sensör, DG 18)" aria-label="Makinede ara"></div><div id="sres"></div></div>
   <div class="grid" id="kpis" data-sys="kpis"></div>
   <div class="card" id="rolecard" data-sys="rolecard"></div>
   <div class="card" data-sys="docs"><h2>Belgeler</h2><p class="note">Drive'da açılır. Görmek için Drive erişim izni gerekir.</p><div id="docs"></div></div>
@@ -553,18 +564,26 @@ const DG={
  pagesTitle:'',pagesNote:'',
  bakimSrc:'Mekanik periyotlar: Wärtsilä 50SG Türkçe işletme kılavuzu, bölüm 04 (başka tesis için yazılmış, yol göstermek içindir). KPS16 motorları için Wärtsilä kılavuzu ve WOIS/UNIC ayarları esastır. Elektrik maddeleri ekibin saha kayıtlarından derlendi.',
  docs:[
-  {h:'İşletme'},
+  {h:'İşletme kılavuzları'},
   DOCR('PDF','W50 işletme kılavuzu (önemli)','İngilizce · çalıştırma, bakım, arıza','1GMwLNnqmLTu-lC2e5E7HggyqTk8gLR1E','im'),
   DOCR('PDF','Wärtsilä 50SG işletme kılavuzu (Türkçe)','Başka tesis · bakım çizelgesi bölüm 04','1msue60GETWi7yaoivAwmBsQc9L3YHcyZ','im'),
   DOCR('PDF','WOIS kullanım kılavuzu (Türkçe)','Operatör ekranı','16RF32ADtwOoY3HBgzsCn7hT_FyjSEUtI','i'),
   DOCR('PDF','WISE (Türkçe)','Kayıt ve trend ekranları','13ptdbyWMNNsbKRPXjpLRUweOV7P9G1iW','i'),
   DOCR('PDF','Çalışma modları','Operation modes','12Mm_8CS_hgwmuM4aquGa--ojmJR7-B3-','ie'),
-  DOCR('PDF','Senkronizasyon (Türkçe)','','1iZejN1tBPAmTLrT-3mP0ilsfk0hvmVn1','ie'),
-  DOCR('PDF','Güç (Türkçe)','Aktif / reaktif güç, yük paylaşımı','1F2jtsd0IZQRWD0Xrlc7Pw5aOT9Y-QXra','ie'),
+  {h:'Alarm, güvenlik ve arıza giderme'},
   DOCR('PDF','W50DF güvenlik ayarları (alarm / shutdown)','Alarm, yük düşürme ve durdurma değerleri','181ZcPc-OrInIfA-cL4o5TWwBxa9TGMj5','iem'),
   DOCR('PDF','18V50DF eski güvenlik listesi','','1onKbYMElIxS5JntWgBAn2dOxvCdhZA54','ie'),
   DOCR('PDF','Arıza giderme (Troubleshooting)','','1JeH4VwkOq8WsOvyglKvGEXejkyULLKM4','iem'),
-  {h:'Elektrik'},
+  DOCR('PDF','Arıza bulma kılavuzu (2009)','Fault finding manual','1nYDku2R1Dcg_x10w7hlyOPSv8td03J1S','me'),
+  DOCR('PDF','SG arıza giderme','','1ktsP3sinIPNXTj9J2dYmM4LapOLBZeEo','m'),
+  {h:'Elektrik projeleri ve şemalar'},
+  DOCR('PDF','Motor kablo şeması','Engine wiring diagram','1y-fPHhpEDllyOiEZYELDzEob4z5mfgLZ','e'),
+  DOCR('PDF','DC sistem','Akü ve doğrultucular','1cTiGcZqRzSAhXJmZQGnfgZPf8lpx3MC5','e'),
+  DOCR('PDF','OG tek hat şeması (MV SLD)','','1DMkVyg1T--2XNGyDLQgjhsd1LRT8RaW0','e'),
+  DOCR('PDF','AG tek hat şeması (LV SLD)','','1Fk6XFu6-40cjih-cwzDTqOpCUpY9QvDc','e'),
+  DOCR('PDF','Topraklama','','1pOxOlq7nFDLIK32Z0bkZagL9W05Nz4nv','e'),
+  DOCR('PDF','Elektrik devreye alma rehberi','','18C9WFuXIYXZoZAKRZ1ZVfIe89Slo4rQh','e'),
+  {h:'UNIC otomasyon ve sensörler'},
   DOCR('PDF','UNIC C3 sistem tanımı','Modüller ve haberleşme','1pBiUCZQ46JMNpVjr0EB9PKZZc_lHeoxr','e'),
   DOCR('PDF','UNIC ESM pin isimleri','','1wOZsTbY05de4hmJ9-l0priJCZu-zM9GO','e'),
   DOCR('PDF','UNIC CCM-20 pin isimleri','','1-dTHwmnh2JJX9PJTCDZJZ2dZdwV_QlHO','e'),
@@ -573,33 +592,28 @@ const DG={
   DOCR('PDF','UNIC IOM-10 pin isimleri','','1H4ISqzY4uL2xqRyI2Ux-UHxHOeFDyUY8','e'),
   DOCR('PDF','UNIC LDU-20 pin isimleri','','1c-OXYQgUVu3fONz6caWXVXColXOSlNGo','e'),
   DOCR('PDF','ESM-20 datasheet','','1K_vfFPaN2TkwS8syWER6OO7WYp4cQbG7','e'),
-  DOCR('PDF','Motor kablo şeması','Engine wiring diagram','1y-fPHhpEDllyOiEZYELDzEob4z5mfgLZ','e'),
   DOCR('PDF','Wärtsilä sensör teknolojisi','Sensör tipleri ve ölçüm','1WLf8d2YJLrpVYOgdoIEPs7j669EbjmZG','em'),
+  DOCR('PDF','Otomasyon sistemi','','18bTy3NUBB97D8zqTOPXMbnwslASkIC1t','e'),
+  DOCR('PDF','Enstrümantasyon sistemi','','1SzhYmiYiQdpaVr1zFdHQvhdTmZ7iLm3m','em'),
+  DOCR('PDF','Lean burn (UNIC)','','1BcWBCRSJvDb_HRM4O0tRQ2LMcebNSo5o','m'),
+  {h:'Alternatör, AVR ve senkronizasyon'},
+  DOCR('PDF','Senkronizasyon (Türkçe)','','1iZejN1tBPAmTLrT-3mP0ilsfk0hvmVn1','ie'),
+  DOCR('PDF','Güç (Türkçe)','Aktif / reaktif güç, yük paylaşımı','1F2jtsd0IZQRWD0Xrlc7Pw5aOT9Y-QXra','ie'),
   DOCR('PDF','ABB alternatör datasheet (18 MW)','AMG 1600SS12 DSE · reaktanslar','1U23e6BRuWBOOWPcg6H_CHZhWx0E6P-jn','e'),
   DOCR('PDF','Jeneratör kılavuzu','','1KjcT2ZnBj6v7qxcV609Q_PKk851wa4f9','em'),
   DOCR('PDF','UNITROL 1000 kullanım kılavuzu','AVR','1Jtzo0h36tPUuF3QQQucwzGJ-93-ICMgR','e'),
   DOCR('PDF','AVR 1020','','1Rt5lIs_aTu_DKVgnLGwlH50v1KRSeAls','e'),
   DOCR('PDF','VAMP koruma röleleri','','1RgUOnU5ywjTe4Dx0dfJLKSVlpd4zCQIs','e'),
-  DOCR('PDF','DC sistem','Akü ve doğrultucular','1cTiGcZqRzSAhXJmZQGnfgZPf8lpx3MC5','e'),
-  DOCR('PDF','OG tek hat şeması (MV SLD)','','1DMkVyg1T--2XNGyDLQgjhsd1LRT8RaW0','e'),
-  DOCR('PDF','AG tek hat şeması (LV SLD)','','1Fk6XFu6-40cjih-cwzDTqOpCUpY9QvDc','e'),
-  DOCR('PDF','Topraklama','','1pOxOlq7nFDLIK32Z0bkZagL9W05Nz4nv','e'),
-  DOCR('PDF','Elektrik devreye alma rehberi','','18C9WFuXIYXZoZAKRZ1ZVfIe89Slo4rQh','e'),
-  DOCR('PDF','Otomasyon sistemi','','18bTy3NUBB97D8zqTOPXMbnwslASkIC1t','e'),
-  DOCR('PDF','Enstrümantasyon sistemi','','1SzhYmiYiQdpaVr1zFdHQvhdTmZ7iLm3m','em'),
-  {h:'Mekanik'},
+  {h:'Eğitimler'},
   DOCR('PDF','W50 eğitim dokümanı (motor)','W50A-V18TMCB001L','1M5FXFoPkiuCn06b4MBdYt-xD7uKBwaHN','m'),
   DOCR('PDF','Kontrol, enstrümantasyon ve otomasyon','Eğitim bölümü 07b','1IPKFglqAySqZ0oYzA5KrnFBYEz74BjcE','me'),
   DOCR('PDF','Wastegate ayar rehberi','Tuning guide','1-HDoVz5_orz5YL25SksrsCJI8tDDEAHn','me'),
-  DOCR('PDF','Lean burn (UNIC)','','1BcWBCRSJvDb_HRM4O0tRQ2LMcebNSo5o','m'),
-  DOCR('PDF','Arıza bulma kılavuzu (2009)','Fault finding manual','1nYDku2R1Dcg_x10w7hlyOPSv8td03J1S','me'),
-  DOCR('PDF','SG arıza giderme','','1ktsP3sinIPNXTj9J2dYmM4LapOLBZeEo','m'),
   DOCR('PDF','W18V50 saha eğitim programı','','1tHOrJP9qDhhjP98xfJ4LtSoyUYScZ3k0','mi'),
-  {h:'Klasörler'},
-  {k:'DİR',t:'Motor etiket fotoğrafları (DG 1–21)',s:'Drive',u:'https://drive.google.com/drive/folders/1pIKGfiUFmBW2wH_FOlArJLWzeffsit1S',r:['i','e','m']},
-  {k:'DİR',t:'Alternatör etiket fotoğrafları',s:'Drive',u:'https://drive.google.com/drive/folders/161zsu1bFnAZX-usB5tQ0BbkY-o88ZM4O',r:['e','m']},
   {k:'DİR',t:'KPS16 Wärtsilä eğitim klasörü',s:'Drive',u:'https://drive.google.com/drive/folders/1N3FssWGAVPJ4curX6__BR4JO-cL-h2JG',r:['i','e','m']},
-  {k:'DİR',t:'Wärtsilä elektrik eğitim materyali',s:'Drive',u:'https://drive.google.com/drive/folders/1NO80bJlpEf2GFrPCVAyXBgEod_jB-HTx',r:['e']}
+  {k:'DİR',t:'Wärtsilä elektrik eğitim materyali',s:'Drive',u:'https://drive.google.com/drive/folders/1NO80bJlpEf2GFrPCVAyXBgEod_jB-HTx',r:['e']},
+  {h:'Etiket fotoğrafları'},
+  {k:'DİR',t:'Motor etiket fotoğrafları (DG 1–21)',s:'Drive',u:'https://drive.google.com/drive/folders/1pIKGfiUFmBW2wH_FOlArJLWzeffsit1S',r:['i','e','m']},
+  {k:'DİR',t:'Alternatör etiket fotoğrafları',s:'Drive',u:'https://drive.google.com/drive/folders/161zsu1bFnAZX-usB5tQ0BbkY-o88ZM4O',r:['e','m']}
  ],
  bakim:[
   {r:['i'],t:'Her vardiya',p:'Vardiya turu',i:['WOIS ve LDU ekranında aktif alarm var mı bakın, varsa kaydedin','Yağ basıncı ve sıcaklığı, HT/LT su basınç ve sıcaklıkları, egzoz sıcaklıkları sınırlar içinde mi (Değerler sekmesi)','Silindirler arası egzoz sıcaklık farkı ±80 °C içinde mi','Yağ, su, yakıt ve egzoz kaçağı var mı bakın','Yağ otomatik filtresi ve HFO filtresi fark basıncını kontrol edin','Şarj havası filtresinin döndüğünü (rotation) kontrol edin','Pnömatik sistemde biriken suyu boşaltın']},
@@ -692,8 +706,8 @@ function render(){
  $('#code').textContent=cur.code;$('#name').textContent=cur.name;$('#sub').textContent=cur.sub;
  $('#specs').innerHTML=cur.specs.map(s=>`<span>${esc(s)}</span>`).join('');
  $('#kpis').innerHTML=cur.kpis().map(([b,s])=>[s==='parça kalemi'?D.parts.length:s==='arıza kaydı'?getFaults().length:b,s]).map(([b,s])=>`<div class="kpi"><b>${b}</b><span>${s}</span></div>`).join('');
- $('#docs').innerHTML=cur.docs.filter(d=>d.h||rOK(d)).filter((d,i,a)=>!d.h||(a[i+1]&&!a[i+1].h)).map(d=>d.h?`<h3 class="dh">${esc(d.h)}</h3>`:`<a class="doc" href="${esc(d.u)}" target="_blank" rel="noopener"${isFile(d.u)?` data-pv="${esc(d.u)}" data-t="${esc(d.t)}"`:''}><span class="ico">${esc(d.k)}</span><div>${esc(d.t)}${d.s?`<small>${esc(d.s)}</small>`:''}</div><span class="go">›</span></a>`).join('');
- $('#bakim').innerHTML=cur.bakim.filter(rOK).map(b=>`<h3>${esc(b.t)}<span class="per">${esc(b.p)}</span></h3><ul>${(b.i||[]).map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`).join('')+`<p class="note">${esc(cur.bakimSrc)}</p>`;
+ $('#docs').innerHTML=docsHTML(cur.docs);
+ $('#bakim').innerHTML=cur.bakim.filter(rOK).map(b=>`<details class="grp"><summary><span class="gi">✓</span><span class="gt">${esc(b.t)}<small>${(b.i||[]).length} madde</small></span><span class="per">${esc(b.p)}</span></summary><ul>${(b.i||[]).map(i=>`<li>${esc(i)}</li>`).join('')}</ul></details>`).join('')+`<p class="note">${esc(cur.bakimSrc)}</p>`;
  $('#pgt').textContent=cur.pagesTitle;$('#pgn').textContent=cur.pagesNote;
  $('#pages').innerHTML=D.groups.map(g=>`<div class="pg"><b>${esc(g.n)}</b><small>${esc(g.d)}</small><em>s. ${esc(g.p0)}${g.p1!==g.p0?'–'+esc(g.p1):''}</em></div>`).join('');
  $('#pchips').innerHTML=CATS().map(([c])=>`<button type="button" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
@@ -838,8 +852,8 @@ document.addEventListener('click',e=>{
 /* ================= GÖRSEL EDİTÖR ================= */
 const TABS=['ozet','devre','parca','ariza','istat','bildir'];
 const TABN={ozet:'Özet',devre:'Devreler',parca:'Parçalar',ariza:'Arızalar',bildir:'Bildir'};
-const SYS_TAB={kpis:'ozet',docs:'ozet',bakim:'ozet',auth:'ozet',pages:'ozet',warn:'devre',feeders:'devre',parts:'parca',faults:'ariza',bildir:'bildir',rolecard:'ozet',syslist:'devre',stats:'istat'};
-const SYS_N={kpis:'Özet sayıları',docs:'Belgeler',bakim:'Bakım',auth:'Giriş / düzenleme kartı',pages:'Proje sayfa rehberi',warn:'Güvenlik uyarısı',feeders:'Devre listesi',parts:'Parça listesi',faults:'Arıza kayıtları',bildir:'Arıza bildir formu',rolecard:'Birim kartı (DG seçimi)',syslist:'Değerler / sistemler',stats:'İstatistik'};
+const SYS_TAB={kpis:'ozet',docs:'ozet',bakim:'ozet',auth:'ozet',pages:'ozet',warn:'devre',feeders:'devre',parts:'parca',faults:'ariza',bildir:'bildir',rolecard:'ozet',syslist:'devre',stats:'istat',osearch:'ozet'};
+const SYS_N={kpis:'Özet sayıları',docs:'Belgeler',bakim:'Bakım',auth:'Giriş / düzenleme kartı',pages:'Proje sayfa rehberi',warn:'Güvenlik uyarısı',feeders:'Devre listesi',parts:'Parça listesi',faults:'Arıza kayıtları',bildir:'Arıza bildir formu',osearch:'Arama kutusu',rolecard:'Birim kartı (DG seçimi)',syslist:'Değerler / sistemler',stats:'İstatistik'};
 const SYS={};document.querySelectorAll('[data-sys]').forEach(n=>SYS[n.dataset.sys]=n);
 const WARN_DEF=SYS.warn?SYS.warn.innerHTML:'';
 const BT={
@@ -858,7 +872,7 @@ const EDIT={on:false,sel:null,orig:null,dirty:false,tab:'ozet',panel:'ekle'};
 const clone=o=>JSON.parse(JSON.stringify(o??null));
 const uid=()=>'b'+Math.random().toString(36).slice(2,9);
 const FIELDS=['code','name','sub','loc','specs','docs','bakim','bakimSrc','pagesTitle','pagesNote','warnText'];
-function defLayout(m){return{ozet:['rolecard','kpis','docs','bakim','pages','auth'].map(s=>({id:'s-'+s,sys:s})),devre:[{id:'s-warn',sys:'warn'},{id:'s-feeders',sys:'feeders'},{id:'s-syslist',sys:'syslist'}],parca:[{id:'s-parts',sys:'parts'}],ariza:[{id:'s-faults',sys:'faults'}],istat:[{id:'s-stats',sys:'stats'}],bildir:[{id:'s-bildir',sys:'bildir'}]}}
+function defLayout(m){return{ozet:['osearch','rolecard','kpis','docs','bakim','pages','auth'].map(s=>({id:'s-'+s,sys:s})),devre:[{id:'s-warn',sys:'warn'},{id:'s-feeders',sys:'feeders'},{id:'s-syslist',sys:'syslist'}],parca:[{id:'s-parts',sys:'parts'}],ariza:[{id:'s-faults',sys:'faults'}],istat:[{id:'s-stats',sys:'stats'}],bildir:[{id:'s-bildir',sys:'bildir'}]}}
 function lay(){if(!cur.layout)cur.layout=defLayout(cur);TABS.forEach(t=>cur.layout[t]=cur.layout[t]||[]);return cur.layout}
 function findB(id){const L=lay();for(const t of TABS){const i=L[t].findIndex(b=>b.id===id);if(i>-1)return{t,i,b:L[t][i]}}return null}
 function curTab(){return(document.querySelector('main section.on')||{}).id||'ozet'}
@@ -896,7 +910,7 @@ function layoutRender(){
    add(w);
   });
  });
- Object.keys(SYS).forEach(s=>{if(!used.has(s)){const nw=['rolecard','syslist','stats'].includes(s)&&!(cur.layout&&cur.layout._hid||[]).includes(s);const w=document.createElement('div');w.className=nw?'blk sysb':'blk hid orphan';if(nw&&s==='rolecard'){const sec=document.getElementById('ozet');w.appendChild(SYS[s]);sec.insertBefore(w,sec.firstChild);return}w.appendChild(SYS[s]);document.getElementById(SYS_TAB[s]).appendChild(w)}});
+ Object.keys(SYS).forEach(s=>{if(!used.has(s)){const nw=['rolecard','syslist','stats','osearch'].includes(s)&&!(cur.layout&&cur.layout._hid||[]).includes(s);const w=document.createElement('div');w.className=nw?'blk sysb':'blk hid orphan';if(nw&&(s==='rolecard'||s==='osearch')){const sec=document.getElementById('ozet');w.appendChild(SYS[s]);sec.insertBefore(w,s==='osearch'?sec.firstChild:(sec.querySelector('[data-bid="s-kpis"]')||sec.firstChild));return}w.appendChild(SYS[s]);document.getElementById(SYS_TAB[s]).appendChild(w)}});
  
 }
 /* ----- düzenleme modu ----- */
@@ -1323,10 +1337,17 @@ function csv(){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(`KPS16_${ST.u?cur.unitName+ST.u:cur.code}_${statRange()[2]}`).replace(/[çÇ]/g,'c').replace(/[ğĞ]/g,'g').replace(/[ıİ]/g,'i').replace(/[öÖ]/g,'o').replace(/[şŞ]/g,'s').replace(/[üÜ]/g,'u').replace(/[^\w-]+/g,'_').replace(/_+$/,'')+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
 }
 /* ---- Belge görüntüleyici (indirme butonsuz) ---- */
+
+function docA(d){const f=isFile(d.u);return `<a class="doc" href="${f?'#':esc(d.u)}"${f?'':' target="_blank" rel="noopener"'}${f?` data-pv="${esc(d.u)}" data-t="${esc(d.t)}"`:''}><span class="ico">${esc(d.k)}</span><div>${esc(d.t)}${d.s?`<small>${esc(d.s)}</small>`:''}</div><span class="go">›</span></a>`}
+function docsHTML(list){
+ const L=list.filter(d=>d.h||rOK(d));const out=[];let g=null;
+ L.forEach(d=>{if(d.h){g={h:d.h,a:[]};out.push(g)}else if(g)g.a.push(d);else out.push(d)});
+ return out.map(x=>x.h?(x.a.length?`<details class="grp"><summary><span class="gi">▤</span><span class="gt">${esc(x.h)}<small>${x.a.length} belge</small></span><span class="go">›</span></summary>${x.a.map(docA).join('')}</details>`:''):docA(x)).join('');
+}
 function preview(u,t){
  let d=$('#pvdlg');if(!d){d=document.createElement('dialog');d.id='pvdlg';document.body.appendChild(d)}
  const img=/^data:image/.test(u);
- d.innerHTML=`<div class="pvh"><b>${esc(t||'Belge')}</b><button type="button" data-x="c" aria-label="Kapat">✕</button></div>${img?`<div class="pvi"><img src="${esc(u)}" alt="${esc(t||'Fotoğraf')}"></div>`:`<iframe src="${esc(pvUrl(u))}" title="${esc(t||'Belge')}" allow="autoplay"></iframe><p class="note">Belge sadece görüntülenir. Drive'a erişim izni olan hesaplarda açılır.</p>`}`;
+ d.innerHTML=`<div class="pvh"><b>${esc(t||'Belge')}</b><button type="button" data-x="c" aria-label="Kapat">✕</button></div>${img?`<div class="pvi"><img src="${esc(u)}" alt="${esc(t||'Fotoğraf')}"></div>`:`<div class="pvw"><iframe src="${esc(pvUrl(u))}" title="${esc(t||'Belge')}" allow="autoplay"></iframe><div class="pvb" aria-hidden="true"></div></div><p class="note">Belge sadece görüntülenir.</p>`}`;
  d.querySelector('[data-x=c]').onclick=()=>{d.close();d.innerHTML=''};
  d.showModal();
 }
@@ -1356,6 +1377,29 @@ $('#us').addEventListener('input',usedSearch);
 $('#bb').addEventListener('change',()=>{$('#us').value='';$('#ures').innerHTML=''});
 $('#ph').addEventListener('change',async e=>{const fs=[...e.target.files].slice(0,3-BF.ph.length);for(const f of fs){try{BF.ph.push(await shrink(f))}catch(_){alert('Fotoğraf okunamadı.')}}e.target.value='';phList()});
 
+
+/* ---- Özet araması ---- */
+function oSearch(){
+ const raw=$('#qs').value.trim(),q=low(raw),el=$('#sres');
+ if(q.length<2){el.innerHTML='';return}
+ const hit=t=>low(t).includes(q),res=[];
+ cur.docs.forEach(d=>{if(!d.h&&hit([d.t,d.s].join(' ')))res.push(['Belge',d.t,d.s,{doc:d}])});
+ cur.bakim.forEach(b=>{if(hit(b.t+' '+(b.i||[]).join(' ')))res.push(['Bakım',b.t,b.p+(b.r?' · '+b.r.map(r=>ROLES[r]).join(', '):''),{go:'ozet',open:b.t}])});
+ if(cur.sys)Object.entries(cur.sys).forEach(([r,g])=>g.forEach(s=>s.r.forEach(([a,b])=>{if(hit(s.n+' '+a+' '+b))res.push([(r==='i'?'Değer':r==='m'?'Sistem':'Devre')+' · '+ROLES[r],a,b,{role:r,go:'devre'}])})));
+ D.feeders.forEach(f=>{if(hit(f.n+' '+(f.sh||'')))res.push(['Devre',f.n,f.sh?'Çizim '+f.sh:'',{go:'devre',q:'qd',v:raw}])});
+ getParts().forEach(p=>{if(hit([p.tag,p.d,tr(p.d),p.t,p.pn].join(' ')))res.push(['Parça',tr(p.d)+(p.t?' · '+p.t:''),p.pn||p.tag,{go:'parca',q:'qp',v:raw}])});
+ const fr=getFaults().filter(x=>hit(x.t+' '+(x.ckt||'')+' '+recUnits(x).map(n=>'dg '+n+' dg'+n).join(' ')));
+ if(fr.length)res.push(['Kayıtlar',`${fr.length} kayıt bulundu`,fr.slice(0,2).map(x=>x.t).join(' · '),{go:'ariza',q:'qf',v:raw}]);
+ el.innerHTML=res.length?`<div class="card sres"><p class="count">${res.length>40?'İlk 40 sonuç':res.length+' sonuç'}</p>${res.slice(0,40).map((r,i)=>`<button type="button" class="sr" data-sr="${i}"><span class="bd bk">${esc(r[0])}</span><b>${esc(r[1])}</b>${r[2]?`<small>${esc(r[2])}</small>`:''}</button>`).join('')}</div>`:'<p class="empty">Sonuç yok.</p>';
+ el._r=res;
+}
+$('#qs').addEventListener('input',oSearch);
+$('#sres').addEventListener('click',e=>{const b=e.target.closest('[data-sr]');if(!b)return;const a=$('#sres')._r[+b.dataset.sr][3];
+ if(a.doc){if(isFile(a.doc.u))preview(a.doc.u,a.doc.t);else open(a.doc.u,'_blank','noopener');return}
+ if(a.role&&a.role!==ROLE){ROLE=a.role;try{localStorage.setItem('kps_role',a.role)}catch(_){}rerender()}
+ if(a.open){const d=[...document.querySelectorAll('#bakim details.grp')].find(x=>x.querySelector('.gt').firstChild.textContent===a.open);if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'})}return}
+ go(a.go);if(a.q){$('#'+a.q).value=a.v;({qd:feeders,qp:parts,qf:faults})[a.q]()}
+});
 render();fromHash();fbInit();
 }
 </script>
