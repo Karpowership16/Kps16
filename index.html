@@ -519,7 +519,9 @@ const FB_CONFIG={apiKey:"AIzaSyDZaI7V5YoIptMY15ITpU6_V3y5P0qKxPM",authDomain:"kp
 const EDITORS=['onurristik@gmail.com'];
 let LAYS_SEEN=false;
 const DB={on:false,user:null,faults:{},parts:{},ready:false,db:null,auth:null};
-const isEd=()=>!!(DB.user&&EDITORS.includes(String(DB.user.email||'').toLowerCase()));
+const USER_DOMAIN='kps16.app';
+const isEd=()=>{if(!DB.user)return false;const m=String(DB.user.email||'').toLowerCase();return EDITORS.includes(m)||m.endsWith('@'+USER_DOMAIN)};
+const uname=u=>String(u&&u.email||'').replace('@'+USER_DOMAIN,'');
 function getFaults(){const f=DB.faults[cur.id];return f&&f.length?f:cur.faults}
 function getParts(){const p=DB.parts[cur.id];return p&&p.length?p:cur.data.parts}
 function curData(){const p=DB.parts[cur.id];return p&&p.length?Object.assign({},cur.data,{parts:p}):cur.data}
@@ -540,11 +542,16 @@ async function fbInit(){
 function rerender(){const k=$('#qf').value,p=$('#qp').value,d=$('#qd').value;render();$('#qf').value=k;$('#qp').value=p;$('#qd').value=d;faults();parts();feeders()}
 function authUI(){
  const el=$('#authcard');if(!el)return;
- if(!FB_CONFIG||!DB.on){const home='https://kps16-bja.netlify.app/#'+cur.id;el.innerHTML=location.hostname==='kps16-bja.netlify.app'?'<h2>Düzenleme</h2><p class="note">Veritabanına bağlanılamadı. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</p><button class="btn dark" type="button" onclick="location.reload()">Sayfayı yenile</button>':`<h2>Düzenleme</h2><p class="note">Giriş ve düzenleme sadece uygulamanın kendi adresinde çalışır. Bu sayfa sadece okuma içindir.</p><a class="btn dark" href="${home}" target="_blank" rel="noopener">kps16-bja.netlify.app adresinde aç</a>`;return}
+ if(!FB_CONFIG||!DB.on){const home='https://karpowership16.github.io/Kps16/#'+cur.id;el.innerHTML=/github\.io$|netlify\.app$/.test(location.hostname)?'<h2>Düzenleme</h2><p class="note">Veritabanına bağlanılamadı. İnternet bağlantınızı kontrol edip sayfayı yenileyin.</p><button class="btn dark" type="button" onclick="location.reload()">Sayfayı yenile</button>':`<h2>Düzenleme</h2><p class="note">Giriş ve düzenleme sadece uygulamanın kendi adresinde çalışır. Bu sayfa sadece okuma içindir.</p><a class="btn dark" href="${home}" target="_blank" rel="noopener">Uygulamanın adresinde aç</a>`;return}
  document.body.classList.toggle('can-edit',isEd());$('#edbtn')&&($('#edbtn').textContent=(typeof EDIT!=='undefined'&&EDIT.on)?'✓ Düzenlemeyi bitir':'✎ Düzenle');
- if(!DB.user){el.innerHTML='<h2>Düzenleme</h2><p class="note">Arıza kaydı eklemek ve listeleri düzenlemek için yetkili Google hesabıyla giriş yapın. Diğer herkes sadece okur.</p><button class="btn dark" type="button" data-act="login">Google ile giriş yap</button>';return}
+ if(!DB.user){el.innerHTML='<h2>Düzenleme</h2><p class="note">Arıza kaydı eklemek ve listeleri düzenlemek için size verilen kullanıcı adı ve şifreyle giriş yapın. Diğer herkes sadece okur.</p><form id="pwform" style="display:grid;gap:8px;max-width:320px"><input id="pwu" placeholder="Kullanıcı adı" autocapitalize="none" autocomplete="username" style="padding:10px;border:1px solid #ccc;border-radius:8px;font:inherit"><input id="pwp" type="password" placeholder="Şifre" autocomplete="current-password" style="padding:10px;border:1px solid #ccc;border-radius:8px;font:inherit"><button class="btn dark" type="submit">Giriş yap</button></form><p class="note" style="margin-top:10px"><button type="button" data-act="login" style="background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer">Yönetici: Google ile giriş</button></p>';const f=$('#pwform');f.onsubmit=ev=>{ev.preventDefault();pwLogin($('#pwu').value,$('#pwp').value)};return}
  const ed=isEd();
- el.innerHTML=`<h2>Düzenleme</h2><p class="note">${esc(DB.user.email)} ile giriş yapıldı. ${ed?'Düzenleme yetkiniz var.':'Bu hesabın düzenleme yetkisi yok, sadece okuyabilirsiniz.'}</p>${ed?`<button class="btn" type="button" data-act="edit">${EDIT.on?'Düzenleme modunu kapat':'Görsel düzenleme modunu aç'}</button>`:''}${ed&&!(DB.faults[cur.id]||[]).length&&cur.faults.length?`<button class="btn" type="button" data-act="seed">Mevcut kayıtları veritabanına aktar (${cur.code})</button><p class="note">İlk kurulumda bir kez yapılır. Sonra kayıtlar buradan düzenlenir.</p>`:''}<button class="btn dark" type="button" data-act="logout">Çıkış yap</button>`;
+ el.innerHTML=`<h2>Düzenleme</h2><p class="note"><b>${esc(uname(DB.user))}</b> ile giriş yapıldı. ${ed?'Düzenleme yetkiniz var.':'Bu hesabın düzenleme yetkisi yok, sadece okuyabilirsiniz.'}</p>${ed?`<button class="btn" type="button" data-act="edit">${EDIT.on?'Düzenleme modunu kapat':'Görsel düzenleme modunu aç'}</button>`:''}${ed&&!(DB.faults[cur.id]||[]).length&&cur.faults.length?`<button class="btn" type="button" data-act="seed">Mevcut kayıtları veritabanına aktar (${cur.code})</button><p class="note">İlk kurulumda bir kez yapılır. Sonra kayıtlar buradan düzenlenir.</p>`:''}<button class="btn dark" type="button" data-act="logout">Çıkış yap</button>`;
+}
+async function pwLogin(u,p){
+ u=String(u||'').trim().toLowerCase();if(!u||!p){alert('Kullanıcı adı ve şifre girin.');return}
+ const mail=u.includes('@')?u:u+'@'+USER_DOMAIN;
+ try{await DB.auth.signInWithEmailAndPassword(mail,p)}catch(e){const c=e.code||'';alert(/invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(c)?'Kullanıcı adı veya şifre hatalı.':/too-many/.test(c)?'Çok fazla deneme yapıldı, biraz bekleyip tekrar deneyin.':/operation-not-allowed/.test(c)?'Şifreyle giriş Firebase\'de henüz açılmamış.':'Giriş yapılamadı: '+(e.message||e))}
 }
 async function login(){
  const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:'select_account'});
