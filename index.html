@@ -183,7 +183,7 @@ main section{display:none;padding-top:18px}main section.on{display:block}
 .k-a{background:var(--red)}.k-b{background:#2f8f4e}.k-i{background:#8a8a8a}
 .lg{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 3px 0 8px;vertical-align:0}
 .hb{display:grid;grid-template-columns:minmax(90px,38%) 1fr 34px;gap:8px;align-items:center;padding:5px 0;font-size:14px}
-.hb[data-sunit]{cursor:pointer}.hl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ht{background:var(--bg);border-radius:4px;height:14px;overflow:hidden}.ht i{display:block;height:100%;border-radius:4px}.hb b{text-align:right}
+.hb[data-sunit]{cursor:pointer;border-radius:6px;padding:5px 4px}.hb[data-on]{background:var(--y);color:var(--k);font-weight:700}.hb[data-on] .ht{background:#fff}.hl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ht{background:var(--bg);border-radius:4px;height:14px;overflow:hidden}.ht i{display:block;height:100%;border-radius:4px}.hb b{text-align:right}
 .ol{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.ol:last-child{border:0}.ol .m{color:var(--mute);font-size:12px}
 dialog#pvdlg{border:0;border-radius:14px;padding:0;width:min(1000px,96vw);height:90vh;background:var(--card);color:var(--ink);display:flex;flex-direction:column}
 dialog#pvdlg:not([open]){display:none}dialog#pvdlg::backdrop{background:rgba(0,0,0,.6)}
@@ -1280,9 +1280,9 @@ function statRange(){
  if(!n)return[0,Infinity,l];
  const st=new Date();st.setHours(0,0,0,0);return[st.getTime()-(n-1)*day,Infinity,l];
 }
-function statRecs(){
+function statRecs(noU){
  const [f,t]=statRange();
- return allRecs().filter(x=>{const d=recDate(x);return d>=f&&d<=t&&(!ST.b||recB(x)===ST.b)&&(!ST.k||recK(x)===ST.k)&&(!ST.u||recUnits(x).includes(+ST.u))}).sort((a,b)=>recDate(b)-recDate(a));
+ return allRecs().filter(x=>{const d=recDate(x);return d>=f&&d<=t&&(!ST.b||recB(x)===ST.b)&&(!ST.k||recK(x)===ST.k)&&(noU||!ST.u||recUnits(x).includes(+ST.u))}).sort((a,b)=>recDate(b)-recDate(a));
 }
 function hbars(rows,max,cls){max=max||Math.max(1,...rows.map(r=>r[1]));return rows.map(([l,v,a])=>`<div class="hb"${a?` ${a}`:''}><span class="hl">${esc(l)}</span><span class="ht"><i class="${cls||''}" style="width:${Math.max(2,v/max*100)}%"></i></span><b>${v}</b></div>`).join('')}
 function stats(){
@@ -1308,7 +1308,7 @@ function stats(){
  const bc=Object.entries(ROLES).map(([k,v])=>[v,R.filter(x=>recB(x)===k).length]);
  // DG
  let ug='';
- if(cur.units){const uc=Array.from({length:cur.units},(_,i)=>[cur.unitName+' '+(i+1),ar.filter(x=>recUnits(x).includes(i+1)).length,`data-sunit="${i+1}"`]).sort((a,b)=>b[1]-a[1]);ug=`<div class="card"><h2>${esc(cur.unitName)} bazında arıza</h2><p class="note">Bir satıra dokunursanız istatistik o ${esc(cur.unitName)} için süzülür.</p>${hbars(uc,0,'k-a')}</div>`}
+ if(cur.units){const arAll=statRecs(true).filter(x=>recK(x)==='Arıza');const uc=Array.from({length:cur.units},(_,i)=>[cur.unitName+' '+(i+1),arAll.filter(x=>recUnits(x).includes(i+1)).length,`data-sunit="${i+1}"${String(i+1)===String(ST.u)?' data-on="1"':''}`]).sort((a,b)=>b[1]-a[1]);ug=`<div class="card"><h2>${esc(cur.unitName)} bazında arıza</h2><p class="note">${ST.u?`<b>${esc(cur.unitName)} ${esc(ST.u)}</b> seçili, yukarıdaki sayılar ve grafikler sadece onu gösteriyor. Bu liste hep tüm ${esc(cur.unitName)}'leri karşılaştırır. Seçimi kaldırmak için aynı satıra tekrar dokunun.`:`Bir satıra dokunursanız yukarıdaki sayılar ve grafikler o ${esc(cur.unitName)} için süzülür. Bu liste değişmez.`}</p>${hbars(uc,0,'k-a')}</div>`}
  const top=Object.entries(used).sort((a,b)=>b[1].q-a[1].q).slice(0,10);
  const yrs=[];for(let y=new Date().getFullYear()+(new Date().getMonth()===11?1:0);y>=2025;y--)yrs.push(y);
  el.innerHTML=`<div class="card"><h2>İstatistik · ${esc(ST.u?cur.unitName+' '+ST.u:cur.code)}</h2>
@@ -1362,7 +1362,7 @@ document.addEventListener('click',e=>{
  const ff=t.closest('[data-ff]');if(ff){FF[ff.dataset.ff]=ff.dataset.v;FF.n=80;fChips();faults();return}
  if(t.closest('[data-more]')){FF.n+=80;faults();return}
  const st=t.closest('[data-st]');if(st){ST[st.dataset.st]=st.dataset.v;stats();return}
- const su=t.closest('[data-sunit]');if(su){ST.u=su.dataset.sunit;stats();return}
+ const su=t.closest('[data-sunit]');if(su){ST.u=ST.u===su.dataset.sunit?'':su.dataset.sunit;stats();$('#stats').scrollIntoView({behavior:'smooth'});return}
  if(t.closest('[data-act=csv]')){csv();return}
  const ur=t.closest('[data-ui]');if(ur){const v=ur.dataset.ui;if(v==='free')usedAdd({free:1,t:$('#us').value.trim()});else usedAdd($('#ures')._r[+v]);return}
  const uq=t.closest('[data-uq]');if(uq){const p=BF.used[+uq.dataset.uq];p.q+=+uq.dataset.d;if(p.q<1)BF.used.splice(+uq.dataset.uq,1);usedList();return}
